@@ -149,6 +149,10 @@ header{padding-top:18px}
 .sheet input[type=text],.sheet select{background:#fffaf0;color:#211e17;border:1px solid #b9ad90}
 .sheet .chk{color:#211e17}
 .sheet .fb.bad{color:#b3261e}.sheet .fb.ok{color:#1f7a4d}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:0 0 18px}.ftile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:600 12px/1.25 Archivo,sans-serif;text-align:center;min-height:0}.ftile img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block}.ftile em{font:700 10px/1.2 "Courier Prime",monospace;color:var(--ok);font-style:normal;letter-spacing:.06em}.ftile .dot{position:absolute;top:4px;right:4px}
+#fi-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:none;overflow:auto;padding:24px 12px}#fi-ov.on{display:block}#fi-ov .fx{display:flex;justify-content:flex-end;max-width:640px;margin:0 auto 8px}
+.fiche{position:relative;max-width:640px;margin:0 auto;background:#f4efe2;color:#1d1a14;border-radius:4px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.5);font:15px/1.4 Archivo,sans-serif}.fiche .fh{display:flex;justify-content:space-between;gap:10px;font:700 11px/1.3 "Archivo Narrow",sans-serif;letter-spacing:.08em;border-bottom:2px solid #1d1a14;padding-bottom:6px}.fiche .ft{font:700 16px/1.3 "Courier Prime",monospace;margin:10px 0 12px}.fiche .ft small{display:block;font:400 12px/1.3 Archivo,sans-serif;color:#5a5346}.fiche .fb2{display:flex;gap:16px;align-items:flex-start}.fiche .fb2>img{width:34%;max-width:170px;aspect-ratio:3/4;object-fit:cover;border:1px solid #8a8170;filter:grayscale(.15)}.fiche .fb2>div{flex:1;min-width:0}.fiche .fn{font:700 20px/1.2 "Courier Prime",monospace;margin:0}.fiche .fr{margin:2px 0 8px;color:#5a5346;font-size:13px}.fiche table{border-collapse:collapse;width:100%;font-size:13px}.fiche th{text-align:left;vertical-align:top;padding:3px 8px 3px 0;white-space:nowrap;font:700 11px/1.5 "Archivo Narrow",sans-serif;text-transform:uppercase;color:#5a5346}.fiche td{padding:3px 0;font-family:"Courier Prime",monospace;border-bottom:1px dotted #b8ae98}.fiche td.fv{color:#8b2a1e;font-style:italic}.fiche .fno{margin:12px 0 0;font-size:13px}.fiche .fup{margin-top:12px;border-left:3px solid #b3261e;padding:6px 10px;background:#ebe3cf;font-size:13px}.fiche .fup b{font:700 11px/1.4 "Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:.06em}.fiche .fup p{margin:3px 0 0;font-family:"Courier Prime",monospace}.fiche .fst{position:absolute;top:44px;right:16px;transform:rotate(-8deg);border:3px solid #b3261e;color:#b3261e;padding:2px 10px;font:700 15px/1.3 "Courier Prime",monospace;letter-spacing:.12em;opacity:.85}
+@media (max-width:520px){.fiche .fb2{flex-direction:column}.fiche .fb2>img{width:55%;max-width:none}}
 .stamp{position:absolute;top:10px;right:12px;transform:rotate(-7deg);border:2px solid #b3261e;color:#b3261e;border-radius:4px;padding:2px 8px;font:700 12px/1.3 "Courier Prime",monospace;letter-spacing:.14em;opacity:.8;pointer-events:none}
 .stamp.wait{border-color:#6b6455;color:#6b6455}
 .done li em{font:700 13px/1.3 "Courier Prime",monospace;letter-spacing:.06em}
@@ -190,7 +194,7 @@ nav .dot{width:10px;height:10px;box-shadow:0 0 0 0 color-mix(in srgb,var(--warn)
     <div class="thread" id="thread"></div>
     
   </section>
-  <section class="view" id="v-audio"><h2>Convocations</h2><p class="lead">Convoquez une personne citée dans le dossier en tapant son nom, puis confrontez-la aux pièces.</p><div id="convs"></div><h2 style="font-size:20px;margin-top:22px">Enregistrements</h2><div id="audios"></div></section>
+  <section class="view" id="v-audio"><h2>Fiches d’identité</h2><div id="fiches" class="fgrid"></div><h2>Convocations</h2><p class="lead">Convoquez une personne citée dans le dossier en tapant son nom, puis confrontez-la aux pièces.</p><div id="convs"></div><h2 style="font-size:20px;margin-top:22px">Enregistrements</h2><div id="audios"></div></section>
   <section class="view" id="v-pap"><h2>Papiers</h2><p class="lead">Les documents de la boîte déjà ouverts, les plus récents en haut. Touchez une pièce pour l’agrandir.</p><div id="paps" class="paps"></div></section>
   <section class="view" id="v-360"><h2>Photos</h2><p class="lead">Glissez pour vous déplacer, pincez ou double-cliquez pour zoomer. Touchez un détail suspect pour le relever.</p>
     <div class="chips" id="panos"></div>
@@ -213,6 +217,7 @@ nav .dot{width:10px;height:10px;box-shadow:0 0 0 0 color-mix(in srgb,var(--warn)
 <div class="pv" id="pv" hidden><div class="pvbar"><span id="pvt"></span><button id="pvx">Fermer</button></div><div class="pvw" id="pvw"><img id="pvi" alt=""></div></div>
 
 <div id="pc-ov" hidden><div class="pc-top"><span id="pc-title">Ordinateur de Bastien</span><button class="ghost" id="pc-close">Fermer</button></div><div id="pc-body"></div></div>
+<div id="fi-ov"><div class="fx"><button class="ghost" id="fi-close">Fermer</button></div><div id="fi-body"></div></div>
 <div class="modal" id="modal"><div class="card"><h3 id="mt"></h3><p id="mb" style="margin:0 0 14px"></p><div class="row"><button class="ghost" id="mno">Annuler</button><button id="myes">Confirmer</button></div></div></div>
 </div>
 
@@ -367,6 +372,7 @@ const SFX=(()=>{let ac=null,master,rainBus,rainF,winF,winG,ofc,L={},dripT=null,t
 setTimeout(()=>{const b=document.getElementById('sndbtn');if(b&&!SFX.isOn())b.textContent='🔇'},0);
 let _lm=0;function addMsg(who,from,txt){if(S.start&&Date.now()-_lm>500){_lm=Date.now();SFX.msg()}S.msgs.push({who,from,txt,at:fmt(gameMin())});if(cur!=='msg'||thr!==who)S.seen['m-'+who]=false;if(typeof renderNews==='function')renderNews();}
 function tick(){
+  checkFiches();
   const m=gameMin();const outd=!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final));if(S.start)SFX.level(m,!!S.end,outd);SFX.drips(!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final)));$('clock').firstChild.nodeValue=fmt(m);$('day').textContent=m>=360?'mer. 21 oct.':'mar. 20 oct.';
   let b=BUL[0][1];for(const [t,x] of BUL)if(m>=t)b=x;$('vigtxt').textContent=b;$('vig').classList.toggle('red',m>=480);
   if(S.start&&!S.end&&S.barAt!=null&&!S.ann.includes(4)&&m>=S.barAt+5)annex(4,"Le Bar des Platanes confirme : le patron se souvient très bien de M. Ferrand, et un ticket de caisse a été retrouvé dans la poche de sa veste. Alain Ferrand est mis hors de cause.");
@@ -386,7 +392,7 @@ setInterval(tick,5000);
 let cur='dossier',thr='roux';
 function dots(){if(pcMode&&!dots._in){dots._in=1;try{pcRefresh()}finally{dots._in=0}}$('navpc').hidden=!(S.start&&S.step>=3);$('dpc').hidden=!!S.seen.pc;
   $('dmsg').hidden=!['roux','mail','lea'].some(w=>S.seen['m-'+w]===false);
-  $('daud').hidden=!(Object.keys(A).some(k=>S.unl.includes(k)&&!S.seen[k])||(S.convOpen&&!S.seen.conv));
+  $('daud').hidden=!(Object.keys(A).some(k=>S.unl.includes(k)&&!S.seen[k])||(S.convOpen&&!S.seen.conv)||(S.start&&ficheVis().some(f=>!S.seen['fi-'+f.k])));
   $('dpap').hidden=!S.start||!paps().some(p=>!S.seen['pap-'+p[0]]);
   $('d360').hidden=!Object.keys(P).some(k=>S.unl.includes(k)&&!S.seen[k]&&!P[k].free);
 }
@@ -467,6 +473,8 @@ function bell(n){ding();$('mt').textContent='On sonne à la brigade';
     else{addMsg('roux','Adjudante Roux',"Léa vient de recevoir un vocal et une photo de Bastien, partis dimanche matin et arrivés seulement maintenant. Écoutez le vocal dans Convocations, la photo est dans Messages.");save();go('msg')}}}
 document.addEventListener('click',e=>{
   const t=e.target;SFX.init();
+  {const fb=t.closest&&t.closest('[data-fiche]');if(fb){openFiche(fb.dataset.fiche);return}}
+  if(t.id==='fi-close'||t.id==='fi-ov'){$('fi-ov').classList.remove('on');return}
   if(t.id==='sndbtn'){t.textContent=SFX.toggle()?'🔊':'🔇';return}
   if(t.id==='go'){S.start=Date.now();addMsg('roux','Adjudante Roux',"Le dossier est à vous. Ouvrez seulement le dossier de disparition et son annexe 1 : les autres enveloppes s'ouvrent quand je vous le dis. Commencez par sa chambre, dans Photos. Je me suis fait un café, la nuit va être longue. Je reste joignable ici si vous bloquez.");save();renderDossier();tick();dots();go('msg')}
   if(t.id==='val')solve();
@@ -496,7 +504,50 @@ let playing=null;
 const AVEU={ferrand:'aveu-ferrand.mp3',castanier:'aveu-castanier.mp3',pelet:'aveu-pelet.mp3',julien:'aveu-julien.mp3'};
 const AUD={combes:'audition-combes.mp3'};
 let avSnd=null;function playAveu(k,b){if(snd){snd.pause();snd=null;document.querySelectorAll('.play').forEach(x=>x.textContent='▶')}if(avSnd){avSnd.pause();const same=avSnd.k===k;avSnd=null;document.querySelectorAll('[data-aveu]').forEach(x=>x.textContent=x.dataset.lbl||'▶ Écouter l’aveu');if(same)return}avSnd=new Audio(k.startsWith('aud-')?AUD[k.slice(4)]:AVEU[k]);avSnd.k=k;b.textContent='■ Arrêter';avSnd.onended=()=>{avSnd=null;document.querySelectorAll('[data-aveu]').forEach(x=>x.textContent=x.dataset.lbl||'▶ Écouter l’aveu')};avSnd.play().catch(()=>{})}
+var FICHES=[
+ {k:'bastien',n:'FERRAND Bastien',r:'Personne disparue',show:()=>true,
+  f:[['Né le','3 mars 2002 à Alès (Gard)'],['Âge','24 ans'],['Domicile','Chez son père, Saint-Jean-du-Gard (vacances universitaires) ; studio à Montpellier'],['Profession','Étudiant en master d’histoire moderne, université de Montpellier'],['Signalement','1,78 m, mince, cheveux bruns courts, yeux marron, barbe de quelques jours'],['Véhicule','Aucun. Vieux vélo de ville noir, selle marron'],['Signes particuliers','Spéléologue amateur, membre du club de spéléo'],['Antécédents','Néant']],
+  note:'Têtu, passionné par les camisards. Pas le profil d’un fugueur.',
+  up:()=>[S.step>0&&'Parti avec son matériel de spéléo.',S.step>4&&'Dernière photo : Mialet, dimanche 7 h 49.',S.end&&'Retrouvé vivant.'],st:()=>S.end?'RETROUVÉ':'DISPARU'},
+ {k:'ferrand',n:'FERRAND Alain',r:'Père de la personne disparue',show:()=>true,
+  f:[['Né en','1968'],['Âge','58 ans'],['Domicile','Saint-Jean-du-Gard'],['Profession','Technicien de maintenance dans une scierie'],['Situation','Divorcé, vit seul hors vacances de Bastien'],['Véhicule','Voiture particulière'],['Antécédents','Ivresse sur la voie publique, 2021']],
+  note:'Nerveux, évasif sur sa soirée de samedi. Relations tendues avec son fils.',
+  up:()=>[S.ann.includes(4)&&'Hors de cause.'],st:()=>S.ann.includes(4)?'HORS DE CAUSE':''},
+ {k:'combes',n:'COMBES Léa',r:'Meilleure amie de Bastien',show:()=>!!S.convOpen&&S.conv.includes('combes'),
+  f:[['Née en','2002'],['Âge','24 ans'],['Domicile','Saint-Jean-du-Gard'],['Profession','Étudiante infirmière à Nîmes'],['Véhicule','Scooter'],['Lien','Amie d’enfance de Bastien, dernière personne à l’avoir vu (samedi après-midi)'],['Antécédents','Néant']],
+  note:'Sincère, très inquiète. Elle en sait plus qu’elle ne le pense.',
+  up:()=>[S.unl.includes('lea')&&'A reçu un vocal de Bastien daté de dimanche 9 h 35.'],st:()=>''},
+ {k:'castanier',n:'CASTANIER Romain',r:'Responsable matériel du club de spéléo',show:()=>S.known.includes('castanier'),
+  f:[['Né en','1991'],['Âge','35 ans'],['Domicile','Générargues'],['Profession','Guide à la grotte de Trabuc ; responsable matériel du club de spéléo'],['Véhicule','Fourgon blanc aménagé'],['Antécédents','Avertissement du club en 2025 pour matériel sorti sans autorisation']],
+  note:'Tendu, évite le regard. Connaît toutes les cavités du coin.',
+  up:()=>[S.avoue.includes('castanier')&&'A prêté du matériel du club à Bastien. Hors de cause.'],st:()=>S.avoue.includes('castanier')?'HORS DE CAUSE':''},
+ {k:'marques',n:'MARQUÈS Odile',r:'Randonneuse, témoin',show:()=>S.ann.includes(5),
+  f:[['Née en','1959'],['Âge','67 ans'],['Domicile','Mialet'],['Profession','Institutrice à la retraite'],['Véhicule','Aucun, randonnée quotidienne'],['Antécédents','Néant. Plusieurs mains courantes pour vitesse excessive sur les pistes (2023, 2025, 2026)']],
+  note:'Bavarde mais précise sur les heures. Ses mains courantes ont souvent été classées sans suite.',
+  up:()=>[S.conv.includes('marques')&&'A vu un vélo à 8 h 20, un pick-up à 8 h 40, vélo disparu à 9 h 10.'],st:()=>''},
+ {k:'fabre',n:'FABRE Bruno',r:'Maraîcher',show:()=>S.ann.includes(6),
+  f:[['Né en','1972'],['Âge','54 ans'],['Domicile','Mialet, Mas Carpone (parcelle B 47)'],['Profession','Maraîcher, étal au marché de Saint-Jean le dimanche'],['Véhicule','Pick-up blanc bâché, lettrage vert sur la portière (plaque : voir annexe 6)'],['Antécédents','Excès de vitesse sur la D50, 2024 ; différend de bornage avec les Pelet, 2022']],
+  note:'Bougon, sur la défensive. Connaît les pistes par cœur.',
+  up:()=>[S.pd.includes(7)&&'Hors de cause.'],st:()=>S.pd.includes(7)?'HORS DE CAUSE':''},
+ {k:'pelet',n:'PELET Jean-Pierre',r:'Propriétaire au-dessus de Mialet',show:()=>S.ann.includes(6),
+  f:[['Né en','1958'],['Âge','68 ans'],['Domicile','Mialet, Mas de la Fage (parcelle B 32)'],['Profession','Agriculteur retraité, propriétaire de plusieurs parcelles au-dessus de Mialet'],['Situation','Veuf, vit avec son fils'],['Véhicule','Pick-up blanc (plaque : en cours de vérification)',()=>S.pd.includes(8)||S.step>8,'Pick-up blanc FD-777-QL'],['Antécédents','Menaces envers des randonneurs sur ses terres, 2023 (main courante) ; propriété en cours de vente']],
+  note:'Hostile, refuse l’accès à ses terres à tout le monde. C’est lui qui a éconduit Bastien.',
+  up:()=>[(S.pd.includes(8)||S.step>8)&&'Pick-up FD-777-QL : piste 8 h 40, parking 9 h 45.'],st:()=>''},
+ {k:'julien',n:'PELET Julien',r:'Fils de Jean-Pierre Pelet',show:()=>S.conv.includes('perq'),
+  f:[['Né en','En cours de vérification',()=>S.step>12,'1996'],['Âge','En cours de vérification',()=>S.step>12,'30 ans'],['Domicile','Mialet, Mas de la Fage, chez son père'],['Profession','Ouvrier forestier saisonnier'],['Véhicule','Aucun à son nom'],['Antécédents','Néant']],
+  note:'Discret, peu connu au village. Le père dit qu’il dormait dimanche matin.',
+  up:()=>[S.step>12&&'Né en 1996, 30 ans.',S.step>14&&'Placé en garde à vue.'],st:()=>S.step>14?'GARDE À VUE':''}
+];
+function ficheVis(){return S.start?FICHES.filter(f=>f.show()):[]}
+function ficheHTML(f,paper){const i=FICHES.indexOf(f)+1,st=paper?'':f.st(),up=paper?[]:f.up().filter(Boolean);
+  return `<div class="fiche"><div class="fh"><span>GENDARMERIE NATIONALE</span><span>Brigade de Saint-Jean-du-Gard</span></div><div class="ft">FICHE INDIVIDUELLE N° ${i} <small>Affaire FERRAND — disparition inquiétante</small></div>${st?`<span class="fst">${esc(st)}</span>`:''}<div class="fb2"><img src="fiche-${f.k}.jpg" alt=""><div><p class="fn">${esc(f.n)}</p><p class="fr">${esc(f.r)}</p><table>${f.f.map(x=>{const on=!paper&&x[2]&&x[2]();const v=on?x[3]:x[1];return `<tr><th>${esc(x[0])}</th><td${!on&&x[2]?' class="fv"':''}>${esc(v)}</td></tr>`}).join('')}</table></div></div><p class="fno"><b>Observations (Adj. Roux) :</b> « ${esc(f.note)} »</p>${up.length?`<div class="fup"><b>Mises à jour</b>${up.map(u=>`<p>${esc(u)}</p>`).join('')}</div>`:''}</div>`}
+function renderFiches(){const el=$('fiches');if(!el)return;const L=ficheVis();S.fiK=S.fiK||[];
+  el.innerHTML=L.length?L.map(f=>`<button class="ftile" data-fiche="${f.k}"><img src="fiche-${f.k}.jpg" alt="">${S.seen['fi-'+f.k]?'':'<span class="dot"></span>'}<span>${esc(f.n)}</span>${f.st()&&f.k!=='bastien'?`<em>${esc(f.st())}</em>`:''}</button>`).join(''):'<p class="lock">Aucune fiche pour l’instant.</p>'}
+function openFiche(k){const f=FICHES.find(x=>x.k===k);if(!f)return;S.seen['fi-'+k]=true;save();$('fi-body').innerHTML=ficheHTML(f);$('fi-ov').classList.add('on');renderFiches()}
+function checkFiches(){if(!S.start)return;S.fiK=S.fiK||[];const n=ficheVis().filter(f=>!S.fiK.includes(f.k));if(!n.length)return;for(const f of n)S.fiK.push(f.k);const nw=n.filter(f=>f.k!=='bastien'&&f.k!=='ferrand');if(nw.length)setTimeout(()=>toast(nw.map(f=>'Nouvelle fiche d’identité n° '+(FICHES.indexOf(f)+1)+' : '+f.n).join(' · ')),3600);save();renderFiches();dots()}
+
 function renderConv(){
+  renderFiches();
   const el=$('convs');if(!S.convOpen){el.innerHTML='<div class="card"><p class="lock" style="margin:0">Aucune convocation possible pour l’instant.</p></div>';return}
   const opts=pieces().map(p=>`<option value="${p}">${esc(PIECES[p])}</option>`).join('');
   el.innerHTML=`<div class="card"><label for="cname" class="lock">Nom de la personne</label><input type="text" id="cname" autocomplete="off" placeholder="Prénom Nom" style="text-transform:none;margin-top:6px"><div class="row"><button id="cgo">Convoquer</button></div><p class="fb" id="cfb"></p></div>`+
