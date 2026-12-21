@@ -306,7 +306,7 @@ const gameMin=()=>S.start?Math.min(GAME_MIN,((S.pauseAt||Date.now())-S.start)/60
 const fmt=m=>{const t=18*60+Math.floor(m),h=Math.floor(t/60)%24,mm=t%60;return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
 const BUL=[[0,"Vigilance orange pluie-inondation à partir de minuit."],[240,"22 h : les averses se renforcent sur les Gardons."],[360,"Minuit : vigilance orange en cours, 120 mm attendus."],[480,"2 h : VIGILANCE ROUGE. Routes de vallée coupées."],[570,"3 h 30 : vigilance rouge, pic de crue avant l'aube."]];
 
-const SFX=(()=>{let ac=null,master,rainBus,rainF,winF,winG,ofc,L={},dripT=null,thT=null,lvl=0,outside=false,ofcOn=false;let on=localStorage.getItem('bf-snd')!=='0';let musOn=localStorage.getItem('bf-mus')!=='0',musG=null,MB={},TB=[],mCur=0,mSrc=null,mTalk=false,mT=null;
+const SFX=(()=>{let ac=null,master,rainBus,rainF,winF,winG,ofc,L={},dripT=null,thT=null,lvl=0,outside=false,ofcOn=false;let on=localStorage.getItem('bf-snd')!=='0';let musOn=true,stG=null,OB=[],stT=null,musG=null,MB={},TB=[],mCur=0,mSrc=null,mTalk=false,mT=null;
   function init(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     master=ac.createGain();master.gain.value=on?1:0;master.connect(ac.destination);
     const sr=ac.sampleRate,mk=(sec,fn)=>{const b=ac.createBuffer(1,sr*sec|0,sr);fn(b.getChannelData(0));return b};
@@ -333,7 +333,7 @@ const SFX=(()=>{let ac=null,master,rainBus,rainF,winF,winG,ofc,L={},dripT=null,t
     L.nuit=gn(0);L.nuit.connect(master);
     const amb=(f,dest,v,gate)=>fetch(f).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>{const x=ac.createBufferSource();x.buffer=buf;x.loop=true;const g=gn(gate?0:v);x.connect(g);g.connect(dest);x.start(ac.currentTime,Math.random()*buf.duration);if(gate){const cyc=()=>{const t=ac.currentTime,on=7+Math.random()*6;g.gain.setTargetAtTime(v,t,.8);g.gain.setTargetAtTime(0,t+on,1.2);setTimeout(cyc,(on+22+Math.random()*20)*1000)};setTimeout(cyc,5000+Math.random()*15000)}}).catch(()=>{});
     amb('amb-brigade.mp3',ofc,.45);amb('amb-rue.mp3',ofc,.3,true);
-    musG=gn(0);musG.connect(master);const ld=f=>fetch(f).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b));[1,2,3,4].forEach(i=>ld('tonnerre-'+i+'.mp3').then(b=>TB.push(b)).catch(()=>{}));
+    musG=gn(0);musG.connect(master);stG=gn(0);stG.connect(master);const ld=f=>fetch(f).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b));ld('musique-acte3.mp3').then(b=>{MB[3]=b;if(mCur===3&&!mSrc)mPlay(3)}).catch(()=>{});[1,2].forEach(i=>ld('orage-'+i+'.mp3').then(b=>OB.push(b)).catch(()=>{}));[1,2,3,4].forEach(i=>ld('tonnerre-'+i+'.mp3').then(b=>TB.push(b)).catch(()=>{}));
     gust();tok();sched();chatter();events();crackle()}
   function crackle(){if(!ac)return;if(ofcOn&&on){const n=Math.random()<.25?4+(Math.random()*6|0):1+(Math.random()*2|0);for(let i=0;i<n;i++)setTimeout(()=>{if(!ofcOn)return;const d=into();noiseBurst2(.015+Math.random()*.03,4000,.012+Math.random()*.012,d);L.neon.gain.setTargetAtTime(Math.random()<.5?.0005:.007,ac.currentTime,.01);L.neon.gain.setTargetAtTime(.004,ac.currentTime+.06,.03)},i*(40+Math.random()*90))}setTimeout(crackle,8000+Math.random()*22000)}
   function noiseBurst2(dur,f,vol,dest){const n=ac.createBufferSource(),len=ac.sampleRate*dur|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;n.buffer=b;const fl=ac.createBiquadFilter();fl.type='highpass';fl.frequency.value=f;const g=ac.createGain();g.gain.value=vol;n.connect(fl);fl.connect(g);g.connect(dest);n.start()}
@@ -372,9 +372,11 @@ const SFX=(()=>{let ac=null,master,rainBus,rainF,winF,winG,ofc,L={},dripT=null,t
   function mVol(){return musOn&&mCur?(mTalk?.06:.24):0}
   function mPlay(i){if(!ac||!MB[i])return;const t=ac.currentTime,old=mSrc;if(old){old.g.gain.setTargetAtTime(0,t,1);setTimeout(()=>{try{old.x.stop()}catch(e){}},5000)}
     const x=ac.createBufferSource(),g=gn0(0);x.buffer=MB[i];x.connect(g);g.connect(musG);x.start();g.gain.setTargetAtTime(1,t,1);mSrc={x,g,i};clearTimeout(mT);mT=setTimeout(()=>{if(mCur!==i||!mSrc)return;const o=mSrc;mSrc=null;o.g.gain.setTargetAtTime(0,ac.currentTime,1.2);setTimeout(()=>{try{o.x.stop()}catch(e){}},6000);mT=setTimeout(()=>{if(mCur===i&&!mSrc)mPlay(i)},(60+Math.random()*60)*1000)},Math.max(5,MB[i].duration-4)*1000)}
-  function music(i){if(!ac)return;if(i!==mCur){mCur=i;if(i)mPlay(i);else if(mSrc){const o=mSrc;mSrc=null;clearTimeout(mT);o.g.gain.setTargetAtTime(0,ac.currentTime,1.5);setTimeout(()=>{try{o.x.stop()}catch(e){}},6000)}}musG&&musG.gain.setTargetAtTime(mVol(),ac.currentTime,.4)}
+  function stVol(){return mCur===3?(mTalk?.12:.75):0}
+  function storm(){clearTimeout(stT);if(!ac)return;if(mCur===3&&OB.length&&on){const x=ac.createBufferSource();x.buffer=OB[Math.random()*OB.length|0];const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=ofcOn?2600:9000;x.connect(f);f.connect(stG);x.start();stT=setTimeout(storm,(x.buffer.duration+40+Math.random()*60)*1000)}else stT=setTimeout(storm,15000)}
+  function music(i){if(!ac)return;if(stG)stG.gain.setTargetAtTime(stVol(),ac.currentTime,.5);if(i===3&&!stT)stT=setTimeout(storm,20000+Math.random()*20000);if(i!==mCur){mCur=i;if(i)mPlay(i);else if(mSrc){const o=mSrc;mSrc=null;clearTimeout(mT);o.g.gain.setTargetAtTime(0,ac.currentTime,1.5);setTimeout(()=>{try{o.x.stop()}catch(e){}},6000)}}musG&&musG.gain.setTargetAtTime(mVol(),ac.currentTime,.4)}
   return{init,music,
-    duck(b){if(b===mTalk||!musG)return;mTalk=b;musG.gain.setTargetAtTime(mVol(),ac.currentTime,b?.25:1.2)},
+    duck(b){if(b===mTalk||!musG)return;mTalk=b;musG.gain.setTargetAtTime(mVol(),ac.currentTime,b?.25:1.2);stG.gain.setTargetAtTime(stVol(),ac.currentTime,b?.25:1.2)},
     mtoggle(){musOn=!musOn;localStorage.setItem('bf-mus',musOn?'1':'0');if(musG)musG.gain.setTargetAtTime(mVol(),ac.currentTime,.4);return musOn},musIsOn:()=>musOn,
     level(m,end,out){lvl=Math.min(1,Math.max(0,m/600));if(!rainBus)return;const t=ac.currentTime,h=Math.max(0,(lvl-.25)/.75);out=!!out&&!end;ofcOn=!end&&!out;ofc.gain.setTargetAtTime(ofcOn?1:0,t,1.5);L.nuit.gain.setTargetAtTime(out?.35:0,t,2);winF.frequency.setTargetAtTime(out?9000:450+lvl*300,t,1.5);winG.gain.setTargetAtTime(out?.18:.01+lvl*.012,t,1.5);rainBus._v=end?0:1;if(end)rainBus.gain.setTargetAtTime(0,t,2);const S=(g,v)=>g.gain.setTargetAtTime(end?0:v,t,4);S(L.bed,.05+lvl*.22);S(L.sheen,.006+lvl*.03);S(L.d1,.10+lvl*.05);S(L.d2,.10+lvl*.05);S(L.heavy,h*.16);rainF.frequency.setTargetAtTime(2200+lvl*3500,t,4)},
     toggle(){on=!on;localStorage.setItem('bf-snd',on?'1':'0');if(master)master.gain.value=on?1:0;return on},isOn:()=>on,
@@ -393,6 +395,7 @@ let _lm=0;function addMsg(who,from,txt){if(S.start&&Date.now()-_lm>500){_lm=Date
 function tick(){
   pzBtn();if(S.pauseAt){showPause();return}
   checkFiches();
+  {const a=(E[S.step]&&E[S.step].act)||'';SFX.music(S.start&&!S.end&&(a.startsWith('Acte 3')||a==='Fin')?3:0)}
   const m=gameMin();const outd=!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final));if(S.start)SFX.level(m,!!S.end,outd);SFX.drips(!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final)));$('clock').firstChild.nodeValue=fmt(m);$('day').textContent=m>=360?'mer. 21 oct.':'mar. 20 oct.';
   let b=BUL[0][1];for(const [t,x] of BUL)if(m>=t)b=x;$('vigtxt').textContent=b;$('vig').classList.toggle('red',m>=480);
   if(S.start&&!S.end&&S.barAt!=null&&!S.ann.includes(4)&&m>=S.barAt+5)annex(4,"Le Bar des Platanes confirme : le patron se souvient très bien de M. Ferrand, et un ticket de caisse a été retrouvé dans la poche de sa veste. Alain Ferrand est mis hors de cause.");
