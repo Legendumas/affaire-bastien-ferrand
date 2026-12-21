@@ -552,11 +552,11 @@ var FICHES=[
   f:[['Née en','1959'],['Âge','67 ans'],['Taille','1,61 m'],['Domicile','Mialet'],['Profession','Institutrice à la retraite'],['Véhicule','Aucun, randonnée quotidienne'],['Antécédents','Néant. Plusieurs mains courantes pour vitesse excessive sur les pistes (2023, 2025, 2026)']],
   note:'Bavarde mais précise sur les heures. Ses mains courantes ont souvent été classées sans suite.',
   up:()=>[S.conv.includes('marques')&&'A vu un vélo à 8 h 20, un pick-up à 8 h 40, vélo disparu à 9 h 10.'],st:()=>''},
- {k:'fabre',n:'FABRE Bruno',r:'Maraîcher',show:()=>S.ann.includes(6),
+ {k:'fabre',n:'FABRE Bruno',r:'Maraîcher',show:()=>S.conv.includes('fabre'),
   f:[['Né en','1972'],['Âge','54 ans'],['Taille','1,79 m'],['Domicile','Mialet'],['Profession','Maraîcher, étal au marché de Saint-Jean le dimanche'],['Véhicule','Pick-up'],['Antécédents','Excès de vitesse sur la D50, 2024 ; différend de bornage avec les Pelet, 2022']],
   note:'Bougon, sur la défensive. Connaît les pistes par cœur.',
   up:()=>[S.pd.includes(7)&&'Hors de cause.'],st:()=>S.pd.includes(7)?'HORS DE CAUSE':''},
- {k:'pelet',n:'PELET Jean-Pierre',r:'Propriétaire au-dessus de Mialet',show:()=>S.ann.includes(6),
+ {k:'pelet',n:'PELET Jean-Pierre',r:'Propriétaire au-dessus de Mialet',show:()=>S.conv.includes('pelet'),
   f:[['Né en','1958'],['Âge','68 ans'],['Taille','1,73 m'],['Domicile','Mialet'],['Profession','Agriculteur retraité, propriétaire de plusieurs parcelles au-dessus de Mialet'],['Situation','Veuf, vit avec son fils'],['Véhicule','Pick-up'],['Antécédents','Menaces envers des randonneurs sur ses terres, 2023 (main courante) ; propriété en cours de vente']],
   note:'Hostile, refuse l’accès à ses terres à tout le monde. C’est lui qui a éconduit Bastien.',
   up:()=>[(S.pd.includes(8)||S.step>8)&&'Pick-up FD-777-QL : piste 8 h 40, parking 9 h 45.'],st:()=>''},
@@ -571,7 +571,7 @@ function ficheHTML(f,paper){const i=FICHES.indexOf(f)+1,st=paper?'':f.st(),up=pa
 function renderFiches(){const el=$('fiches');if(!el)return;const L=ficheVis();S.fiK=S.fiK||[];
   el.innerHTML=L.length?L.map(f=>`<button class="ftile" data-fiche="${f.k}"><img src="fiche-${f.k}.jpg" alt="">${S.seen['fi-'+f.k]?'':'<span class="dot"></span>'}<span>${esc(f.n)}</span>${f.st()&&f.k!=='bastien'?`<em>${esc(f.st())}</em>`:''}</button>`).join(''):'<p class="lock">Aucune fiche pour l’instant.</p>'}
 function openFiche(k){const f=FICHES.find(x=>x.k===k);if(!f)return;S.seen['fi-'+k]=true;save();$('fi-body').innerHTML=ficheHTML(f);$('fi-ov').classList.add('on');renderFiches()}
-const FENV={combes:'Fiche n° 3',castanier:'Fiche n° 4',marques:'Annexe 5',fabre:'Annexe 6',pelet:'Annexe 6',julien:'Fiche n° 8'};
+const FENV={combes:'Fiche n° 3',castanier:'Fiche n° 4',marques:'Annexe 5',fabre:'Fiche n° 6',pelet:'Fiche n° 7',julien:'Fiche n° 8'};
 function checkFiches(){if(!S.start)return;S.fiK=S.fiK||[];const n=ficheVis().filter(f=>!S.fiK.includes(f.k));if(!n.length)return;for(const f of n)S.fiK.push(f.k);const nw=n.filter(f=>FENV[f.k]);if(nw.length){const ev=[...new Set(nw.map(f=>FENV[f.k]))];for(const e of ev){if(e.startsWith('Annexe'))continue;const L=nw.filter(f=>FENV[f.k]===e);addMsg('roux','Adjudante Roux','J’ai fait sortir '+(L.length>1?'les fiches d’identité':'la fiche d’identité')+' de '+L.map(f=>f.n.split(' ').reverse().join(' ').replace(/^(\S+) (\S+)$/,(m,a,b)=>a+' '+b.charAt(0)+b.slice(1).toLowerCase())).join(' et ')+'. Ouvrez l’enveloppe « '+e+' ».')}setTimeout(()=>toast(nw.map(f=>'Fiche d’identité n° '+(FICHES.indexOf(f)+1)+' : enveloppe « '+FENV[f.k]+' »').join(' · ')),3600)}save();renderFiches();dots()}
 
 function renderConv(){
