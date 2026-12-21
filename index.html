@@ -560,10 +560,10 @@ var FICHES=[
   f:[['Né en','1958'],['Âge','68 ans'],['Taille','1,73 m'],['Domicile','Mialet'],['Profession','Agriculteur retraité, propriétaire de plusieurs parcelles au-dessus de Mialet'],['Situation','Veuf, vit avec son fils'],['Véhicule','Pick-up'],['Antécédents','Menaces envers des randonneurs sur ses terres, 2023 (main courante) ; propriété en cours de vente']],
   note:'Hostile, refuse l’accès à ses terres à tout le monde. C’est lui qui a éconduit Bastien.',
   up:()=>[(S.pd.includes(8)||S.step>8)&&'Pick-up FD-777-QL : piste 8 h 40, parking 9 h 45.'],st:()=>''},
- {k:'julien',n:'PELET Julien',r:'Fils de Jean-Pierre Pelet',show:()=>S.conv.includes('perq'),
-  f:[['Né en','En cours de vérification',()=>S.step>12,'1996'],['Âge','En cours de vérification',()=>S.step>12,'30 ans'],['Taille','1,84 m'],['Domicile','Mialet'],['Profession','Ouvrier forestier saisonnier'],['Véhicule','Aucun à son nom'],['Antécédents','Néant']],
+ {k:'julien',n:'PELET Julien',r:'Fils de Jean-Pierre Pelet',show:()=>S.conv.includes('julien'),
+  f:[['Né en','1996'],['Âge','30 ans'],['Taille','1,84 m'],['Domicile','Mialet'],['Profession','Ouvrier forestier saisonnier'],['Véhicule','Aucun à son nom'],['Antécédents','Néant']],
   note:'Discret, peu connu au village. Le père dit qu’il dormait dimanche matin.',
-  up:()=>[S.step>12&&'Né en 1996, 30 ans.',S.step>14&&'Placé en garde à vue.'],st:()=>S.step>14?'GARDE À VUE':''}
+  up:()=>[S.step>14&&'Placé en garde à vue.'],st:()=>S.step>14?'GARDE À VUE':''}
 ];
 function ficheVis(){return S.start?FICHES.filter(f=>f.show()):[]}
 function ficheHTML(f,paper){const i=FICHES.indexOf(f)+1,st=paper?'':f.st(),up=paper?[]:f.up().filter(Boolean);
