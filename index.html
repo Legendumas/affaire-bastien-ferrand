@@ -361,7 +361,7 @@ const SFX=(()=>{let ac=null,master,rainBus,rainF,winF,winG,ofc,L={},dripT=null,t
   function gn0(v){const g=ac.createGain();g.gain.value=v;return g}
   function mVol(){return musOn&&mCur?(mTalk?.06:.24):0}
   function mPlay(i){if(!ac||!MB[i])return;const t=ac.currentTime,old=mSrc;if(old){old.g.gain.setTargetAtTime(0,t,1);setTimeout(()=>{try{old.x.stop()}catch(e){}},5000)}
-    const x=ac.createBufferSource(),g=gn0(0);x.buffer=MB[i];x.connect(g);g.connect(musG);x.start();g.gain.setTargetAtTime(1,t,1);mSrc={x,g,i};clearTimeout(mT);mT=setTimeout(()=>{if(mCur===i)mPlay(i)},Math.max(5,MB[i].duration-4)*1000)}
+    const x=ac.createBufferSource(),g=gn0(0);x.buffer=MB[i];x.connect(g);g.connect(musG);x.start();g.gain.setTargetAtTime(1,t,1);mSrc={x,g,i};clearTimeout(mT);mT=setTimeout(()=>{if(mCur!==i||!mSrc)return;const o=mSrc;mSrc=null;o.g.gain.setTargetAtTime(0,ac.currentTime,1.2);setTimeout(()=>{try{o.x.stop()}catch(e){}},6000);mT=setTimeout(()=>{if(mCur===i&&!mSrc)mPlay(i)},(60+Math.random()*60)*1000)},Math.max(5,MB[i].duration-4)*1000)}
   function music(i){if(!ac)return;if(i!==mCur){mCur=i;if(i)mPlay(i);else if(mSrc){const o=mSrc;mSrc=null;clearTimeout(mT);o.g.gain.setTargetAtTime(0,ac.currentTime,1.5);setTimeout(()=>{try{o.x.stop()}catch(e){}},6000)}}musG&&musG.gain.setTargetAtTime(mVol(),ac.currentTime,.4)}
   return{init,music,
     duck(b){if(b===mTalk||!musG)return;mTalk=b;musG.gain.setTargetAtTime(mVol(),ac.currentTime,b?.25:1.2)},
