@@ -396,7 +396,7 @@ function tick(){
   pzBtn();if(S.pauseAt){showPause();return}
   checkFiches();
   {const a=(E[S.step]&&E[S.step].act)||'';SFX.music(S.start&&!S.end&&(a.startsWith('Acte 3')||a==='Fin')?3:0)}
-  const m=gameMin();const outd=!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final));if(S.start)SFX.level(m,!!S.end,outd);SFX.drips(!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final)));$('clock').firstChild.nodeValue=fmt(m);$('day').textContent=m>=360?'mer. 21 oct.':'mar. 20 oct.';
+  const m=gameMin();const outd=!!(S.start&&!S.end&&E[S.step]&&(E[S.step].guide||E[S.step].final));if(S.start)SFX.level(m,!!S.end,outd);$('clock').firstChild.nodeValue=fmt(m);$('day').textContent=m>=360?'mer. 21 oct.':'mar. 20 oct.';
   let b=BUL[0][1];for(const [t,x] of BUL)if(m>=t)b=x;$('vigtxt').textContent=b;$('vig').classList.toggle('red',m>=480);
   if(S.start&&!S.end&&S.barAt!=null&&!S.ann.includes(4)&&m>=S.barAt+5)annex(4,"Le Bar des Platanes confirme : le patron se souvient très bien de M. Ferrand, et un ticket de caisse a été retrouvé dans la poche de sa veste. Alain Ferrand est mis hors de cause.");
   if(S.start&&!S.end&&S.odileAt!=null&&!S.moulAt&&m>=S.odileAt+20){S.moulAt=m;addMsg('roux','Adjudante Roux',"L'équipe est revenue de la piste. Dans la terre meuble, au bord des fougères où était le vélo, elle a trouvé une empreinte partielle de botte : le talon et la pointe. Elle a été moulée et placée sous scellé n° 3 : ouvrez-le. Il nous faudra des chaussures à comparer.");toast('Nouvelle pièce : ouvrez le scellé n° 3 (moulage).');SFX.paper();save();dots()}
