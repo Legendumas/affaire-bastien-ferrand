@@ -544,7 +544,7 @@ var FICHES=[
   f:[['Née en','2002'],['Âge','24 ans'],['Taille','1,66 m'],['Domicile','Saint-Sébastien-d’Aigrefeuille'],['Profession','Étudiante infirmière à Nîmes'],['Véhicule','Scooter'],['Lien','Amie d’enfance de Bastien, dernière personne à l’avoir vu (samedi après-midi)'],['Antécédents','Néant']],
   note:'Sincère, très inquiète. Elle en sait plus qu’elle ne le pense.',
   up:()=>[S.unl.includes('lea')&&'A reçu un vocal de Bastien daté de dimanche 9 h 35.'],st:()=>''},
- {k:'castanier',n:'CASTANIER Romain',r:'Responsable matériel du club de spéléo',show:()=>S.known.includes('castanier'),
+ {k:'castanier',n:'CASTANIER Romain',r:'Responsable matériel du club de spéléo',show:()=>S.conv.includes('castanier'),
   f:[['Né en','1991'],['Âge','35 ans'],['Taille','1,86 m'],['Domicile','Générargues'],['Profession','Guide à la grotte de Trabuc ; responsable matériel du club de spéléo'],['Véhicule','Fourgon blanc aménagé'],['Antécédents','Avertissement du club en 2025 pour matériel sorti sans autorisation']],
   note:'Tendu, évite le regard. Connaît toutes les cavités du coin.',
   up:()=>[S.avoue.includes('castanier')&&'A prêté du matériel du club à Bastien. Hors de cause.'],st:()=>S.avoue.includes('castanier')?'HORS DE CAUSE':''},
@@ -571,7 +571,7 @@ function ficheHTML(f,paper){const i=FICHES.indexOf(f)+1,st=paper?'':f.st(),up=pa
 function renderFiches(){const el=$('fiches');if(!el)return;const L=ficheVis();S.fiK=S.fiK||[];
   el.innerHTML=L.length?L.map(f=>`<button class="ftile" data-fiche="${f.k}"><img src="fiche-${f.k}.jpg" alt="">${S.seen['fi-'+f.k]?'':'<span class="dot"></span>'}<span>${esc(f.n)}</span>${f.st()&&f.k!=='bastien'?`<em>${esc(f.st())}</em>`:''}</button>`).join(''):'<p class="lock">Aucune fiche pour l’instant.</p>'}
 function openFiche(k){const f=FICHES.find(x=>x.k===k);if(!f)return;S.seen['fi-'+k]=true;save();$('fi-body').innerHTML=ficheHTML(f);$('fi-ov').classList.add('on');renderFiches()}
-const FENV={combes:'Fiches n° 3 et 4',castanier:'Fiches n° 3 et 4',marques:'Annexe 5',fabre:'Annexe 6',pelet:'Annexe 6',julien:'Fiche n° 8'};
+const FENV={combes:'Fiche n° 3',castanier:'Fiche n° 4',marques:'Annexe 5',fabre:'Annexe 6',pelet:'Annexe 6',julien:'Fiche n° 8'};
 function checkFiches(){if(!S.start)return;S.fiK=S.fiK||[];const n=ficheVis().filter(f=>!S.fiK.includes(f.k));if(!n.length)return;for(const f of n)S.fiK.push(f.k);const nw=n.filter(f=>FENV[f.k]);if(nw.length){const ev=[...new Set(nw.map(f=>FENV[f.k]))];for(const e of ev){if(e.startsWith('Annexe'))continue;const L=nw.filter(f=>FENV[f.k]===e);addMsg('roux','Adjudante Roux','J’ai fait sortir '+(L.length>1?'les fiches d’identité':'la fiche d’identité')+' de '+L.map(f=>f.n.split(' ').reverse().join(' ').replace(/^(\S+) (\S+)$/,(m,a,b)=>a+' '+b.charAt(0)+b.slice(1).toLowerCase())).join(' et ')+'. Ouvrez l’enveloppe « '+e+' ».')}setTimeout(()=>toast(nw.map(f=>'Fiche d’identité n° '+(FICHES.indexOf(f)+1)+' : enveloppe « '+FENV[f.k]+' »').join(' · ')),3600)}save();renderFiches();dots()}
 
 function renderConv(){
