@@ -510,6 +510,7 @@ document.addEventListener('click',e=>{
   {const fb=t.closest&&t.closest('[data-fiche]');if(fb){openFiche(fb.dataset.fiche);return}}
   if(t.id==='fi-close'||t.id==='fi-ov'){$('fi-ov').classList.remove('on');return}
   {const z=t.closest&&t.closest('[data-zph]');if(z){pvShow(z.dataset.zph,z.dataset.zn);return}}
+  if(t.id==='ph'){pvShow(t.toDataURL('image/jpeg',.92),'Photo envoyée par Bastien à Léa · dim. 07:55');return}
   if(t.id==='pausebtn'){const n=2-(S.pauses||0);ask('Mettre la partie en pause ?','Le chrono s’arrête jusqu’à ce que vous repreniez. Vous avez droit à 2 pauses par partie'+(n<2?' ; il ne vous en reste qu’une':'')+'.',pauseGame);return}
   if(t.id==='resumebtn'){resumeGame();return}
   if(t.id==='sndbtn'){t.textContent=SFX.toggle()?'🔊':'🔇';return}
@@ -529,7 +530,7 @@ function renderMsg(){
   const ws=[['roux','Adjudante Roux'],['mail','Mails de Bastien'],['lea','Léa']].filter(([w])=>w==='roux'||S.unl.includes(w));
   $('who').innerHTML=ws.map(([w,n])=>`<button data-w="${w}" aria-pressed="${w===thr}">${n}${S.seen['m-'+w]===false?'<span class="dot"></span>':''}</button>`).join('');
   const list=S.msgs.filter(m=>m.who===thr).slice().reverse();
-  $('thread').innerHTML=list.length?list.map(m=>m.from==='Vous'?`<div class="msg me">${esc(m.txt)}</div>`:`<div class="msg"><small>${esc(m.from)} · ${esc(m.at)}</small>${esc(m.txt.replace(/^\[vocal\] /,''))}${m.txt.startsWith('[vocal]')?`<div class="audio" style="margin-top:10px"><button class="play" data-vocal="a-vocal" aria-label="Lire le vocal">▶</button><span class="lock">Message vocal de Bastien · ${A['a-vocal'].d}</span></div><p class="tr on" style="margin-top:8px">${esc(A['a-vocal'].tr)}</p>`:''}${m.txt.startsWith('[photo]')?'<div class="photo"><canvas id="ph" width="640" height="400"></canvas></div>':''}</div>`).join(''):'<p class="msg sys">Aucun message.</p>';
+  $('thread').innerHTML=list.length?list.map(m=>m.from==='Vous'?`<div class="msg me">${esc(m.txt)}</div>`:`<div class="msg"><small>${esc(m.from)} · ${esc(m.at)}</small>${esc(m.txt.replace(/^\[vocal\] /,''))}${m.txt.startsWith('[vocal]')?`<div class="audio" style="margin-top:10px"><button class="play" data-vocal="a-vocal" aria-label="Lire le vocal">▶</button><span class="lock">Message vocal de Bastien · ${A['a-vocal'].d}</span></div><p class="tr on" style="margin-top:8px">${esc(A['a-vocal'].tr)}</p>`:''}${m.txt.startsWith('[photo]')?'<div class="photo"><canvas id="ph" width="1280" height="800" style="cursor:zoom-in" title="Agrandir"></canvas></div>':''}</div>`).join(''):'<p class="msg sys">Aucun message.</p>';
   if($('ph'))drawPhoto($('ph'));
   $('hintrow').style.display=thr==='roux'&&S.start&&!S.end?'flex':'none';
   const n=S.hints[curStep()]||0;$('hint').textContent=n>=3?'Plus d\'indice pour cette énigme':`Demander un indice (${n+1}/3)`;$('hint').disabled=n>=3;
@@ -740,7 +741,7 @@ function renderPanos(){if(S.unl.includes('p-cour')&&!S.unl.includes('p-cour2'))S
 document.querySelectorAll('.cnav').forEach(b=>b.addEventListener('click',()=>{pk=b.dataset.c;custom=null;S.seen[pk]=true;save();renderPanos();dots()}));$('panos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;pk=b.dataset.p;if(pk==='tiroir')setTimeout(()=>toast('Les objets de ce tiroir ont été placés sous scellés : touchez-les pour savoir quelle enveloppe ouvrir.'),400);custom=null;S.seen[pk]=true;save();renderPanos();dots()});
 $('loadbtn').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{custom=im;renderPanos()};im.src=URL.createObjectURL(f)});
-function drawPhoto(cv){const g=cv.getContext('2d');const go=()=>{const ph=photo.p4;g.filter='blur(1px) saturate(.75) brightness(.8)';if(ph){g.drawImage(ph,ph.width*.12,ph.height*.42,ph.width*.3,ph.height*.24,0,0,640,400)}else{g.drawImage(img('p4'),(10/360)*W,180,420,300,0,0,640,400)}g.filter='none';g.fillStyle='rgba(255,255,255,.85)';g.font='bold 16px Archivo';g.fillText('dim. 07:55',14,388)};go();if(!photo.p4)setTimeout(()=>{if(photo.p4)go()},1500)}
+function drawPhoto(cv){const g=cv.getContext('2d');g.setTransform(cv.width/640,0,0,cv.height/400,0,0);const go=()=>{const ph=photo.p4;g.filter='blur(1px) saturate(.75) brightness(.8)';if(ph){g.drawImage(ph,ph.width*.12,ph.height*.42,ph.width*.3,ph.height*.24,0,0,640,400)}else{g.drawImage(img('p4'),(10/360)*W,180,420,300,0,0,640,400)}g.filter='none';g.fillStyle='rgba(255,255,255,.85)';g.font='bold 16px Archivo';g.fillText('dim. 07:55',14,388)};go();if(!photo.p4)setTimeout(()=>{if(photo.p4)go()},1500)}
 
 renderDossier();tick();dots();
 if(S.start)go('msg');else document.querySelector('nav button[data-v="dossier"]').setAttribute('aria-current','page');
