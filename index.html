@@ -396,6 +396,7 @@ let _lm=0;function addMsg(who,from,txt){if(S.start&&Date.now()-_lm>500){_lm=Date
 function tick(){
   pzBtn();if(S.pauseAt){showPause();return}
   checkFiches();
+  if(S.start&&!S.end&&!S.at330&&gameMin()>=570&&gameMin()<GAME_MIN){S.at330=true;save();addMsg('roux','Adjudante Roux',"3 h 30. Les pompiers sont formels : dans une demi-heure, l'eau aura noyé le passage. Il reste encore une chance de sortir Bastien avant la crue, mais c'est maintenant : trouvez-le et envoyez les secours avant 4 h.");toast('3 h 30 : plus qu’une demi-heure avant la crue !');SFX.thunder&&SFX.thunder(1.1);dots()}
   if(S.start&&!S.end&&!S.at4&&gameMin()>=GAME_MIN){S.at4=true;save();addMsg('roux','Adjudante Roux',"4 heures. La crue est là, on ne peut plus attendre : les secours partent quand même. Guidez-les vite, chaque minute compte pour Bastien.");toast('04:00 : les secours partent. Faites vite !');SFX.thunder&&SFX.thunder(1.3);dots()}
   if(S.start&&!S.end){S.stM=S.stM||{};S.stR=S.stR||{};if(S.stM[S.step]==null){S.stM[S.step]=gameMin();save()}if(S.stR[S.step]==null&&S.t0){S.stR[S.step]=(Date.now()-S.t0-(S.pauseMs||0))/60000;save()}}
   {const a=(E[S.step]&&E[S.step].act)||'';SFX.music(S.start&&!S.end&&(a.startsWith('Acte 3')||a==='Fin')?3:0)}
