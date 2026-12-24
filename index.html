@@ -140,6 +140,9 @@ body.pc .pano{height:max(420px,calc(100vh - var(--hh,150px) - 230px))}
 body.pc.photos #v-pap{display:none}
 body.pc.photos #v-360{grid-column:1/span 2}
 body.pc #v-pap .paps{gap:8px}body.pc #v-pap .pap span{font-size:12px}
+nav button[data-v=pap],#v-pap{display:none!important}
+body.pc #v-dossier,body.pc #v-audio,body.pc #v-360{grid-column:1/span 2!important}
+#panos .carte-chip{font-weight:700}
 /* --- habillage dossier de gendarmerie --- */
 header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#1f4fa3 0 33.3%,#f2f2f2 33.3% 66.6%,#d8343b 66.6%)}
 header{padding-top:18px}
@@ -741,8 +744,8 @@ function renderFound(){const L={corde:'Cour : corde rouge dans la benne',velo:'C
  const items=S.found.slice().reverse().filter(f=>L[f]),groups=[];
  for(const f of items){const [g,...r]=L[f].split(' : ');let grp=groups.find(x=>x.g===g);if(!grp)groups.push(grp={g,l:[]});grp.l.push(r.join(' : '))}
  $('found').innerHTML=groups.length?'<h3>Indices relevés</h3>'+groups.map((x,i)=>`<details class="fg"${i===0?' open':''}><summary><span>${esc(G[x.g]||x.g)}</span><em>${x.l.length}</em></summary>${x.l.map(t=>`<p class="lock" style="margin:4px 0 4px 6px">• ${esc(t)}</p>`).join('')}</details>`).join(''):''}
-function renderPanos(){if(S.unl.includes('p-cour')&&!S.unl.includes('p-cour2'))S.unl.push('p-cour2');$('cprev').hidden=!(pk==='p-cour'&&!custom);$('cnext').hidden=!(pk==='p-cour2'&&!custom);$('panos').innerHTML=Object.keys(P).filter(k=>S.unl.includes(k)).map(k=>`<button data-p="${k}" aria-pressed="${k===pk&&!custom}" ${S.unl.includes(k)?'':'disabled'}>${P[k].n}${S.unl.includes(k)&&!S.seen[k]&&!P[k].free?'<span class="dot"></span>':''}</button>`).join('');renderFound();requestAnimationFrame(fit)}
-document.querySelectorAll('.cnav').forEach(b=>b.addEventListener('click',()=>{pk=b.dataset.c;custom=null;S.seen[pk]=true;save();renderPanos();dots()}));$('panos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;pk=b.dataset.p;if(pk==='tiroir')setTimeout(()=>toast('Les objets de ce tiroir ont été placés sous scellés : touchez-les pour savoir quelle enveloppe ouvrir.'),400);custom=null;S.seen[pk]=true;save();renderPanos();dots()});
+function renderPanos(){if(S.unl.includes('p-cour')&&!S.unl.includes('p-cour2'))S.unl.push('p-cour2');$('cprev').hidden=!(pk==='p-cour'&&!custom);$('cnext').hidden=!(pk==='p-cour2'&&!custom);$('panos').innerHTML=(S.start?'<button data-p="__carte" class="carte-chip">Carte routière</button>':'')+Object.keys(P).filter(k=>S.unl.includes(k)).map(k=>`<button data-p="${k}" aria-pressed="${k===pk&&!custom}" ${S.unl.includes(k)?'':'disabled'}>${P[k].n}${S.unl.includes(k)&&!S.seen[k]&&!P[k].free?'<span class="dot"></span>':''}</button>`).join('');renderFound();requestAnimationFrame(fit)}
+document.querySelectorAll('.cnav').forEach(b=>b.addEventListener('click',()=>{pk=b.dataset.c;custom=null;S.seen[pk]=true;save();renderPanos();dots()}));$('panos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.p==='__carte'){pvShow('papiers/carte-routiere.jpg','Carte routière — Cévennes, vallées des Gardons');return}pk=b.dataset.p;if(pk==='tiroir')setTimeout(()=>toast('Les objets de ce tiroir ont été placés sous scellés : touchez-les pour savoir quelle enveloppe ouvrir.'),400);custom=null;S.seen[pk]=true;save();renderPanos();dots()});
 $('loadbtn').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{custom=im;renderPanos()};im.src=URL.createObjectURL(f)});
 function drawPhoto(cv){const g=cv.getContext('2d');g.setTransform(cv.width/640,0,0,cv.height/400,0,0);const go=()=>{const ph=photo.p4;g.filter='blur(1px) saturate(.75) brightness(.8)';if(ph){g.drawImage(ph,ph.width*.12,ph.height*.42,ph.width*.3,ph.height*.24,0,0,640,400)}else{g.drawImage(img('p4'),(10/360)*W,180,420,300,0,0,640,400)}g.filter='none';g.fillStyle='rgba(255,255,255,.85)';g.font='bold 16px Archivo';g.fillText('dim. 07:55',14,388)};go();if(!photo.p4)setTimeout(()=>{if(photo.p4)go()},1500)}
